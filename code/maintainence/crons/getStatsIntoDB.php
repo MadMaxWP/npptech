@@ -16,7 +16,6 @@ switch ( $arguments["t"] ) {
 		getReviewedStats();
 		getAutoreviewedStats();
 		getPseudoAutoreviewedStats();
-//		cleanupOldStats(); // once a day is enough
 		break;
 	case "h": //hourly
 	default:
@@ -58,8 +57,8 @@ function getCurrentUnreviewedStats() {
 	$unreviewedArticles = $response['pagetriagestats']['stats']['unreviewedarticle']['count'];
 	$unreviewedRedirects = $response['pagetriagestats']['stats']['unreviewedredirect']['count'];
 
-	insertIntoNPPStats( "unreviewedArticles", date( 'Y-m-d H:i:s T', time() ), $unreviewedArticles );
-	insertIntoNPPStats( "unreviewedRedirects", date( 'Y-m-d H:i:s T', time() ), $unreviewedRedirects );
+	insertIntoNPPStats( "unreviewedArticles", date( 'Y-m-d H:i:s', time() ), $unreviewedArticles );
+	insertIntoNPPStats( "unreviewedRedirects", date( 'Y-m-d H:i:s', time() ), $unreviewedRedirects );
 }
 
 function getReviewedStats() {
@@ -85,8 +84,8 @@ from (
 	$result = $mysqlReplica->query( $query );
 	$row = $result->fetch_assoc();
 
-	insertIntoNPPStats( "reviewedArticles", date( 'Y-m-d 23:59:59 T', time() - 86400 ), $row['Articles'] );
-	insertIntoNPPStats( "reviewedRedirects", date( 'Y-m-d 23:59:59 T', time() - 86400 ), $row['Redirects'] );
+	insertIntoNPPStats( "reviewedArticles", date( 'Y-m-d 23:59:59', time() - 86400 ), $row['Articles'] );
+	insertIntoNPPStats( "reviewedRedirects", date( 'Y-m-d 23:59:59', time() - 86400 ), $row['Redirects'] );
 }
 
 function getAutoreviewedStats() {
@@ -111,8 +110,8 @@ from (
 	$result = $mysqlReplica->query( $query );
 	$row = $result->fetch_assoc();
 
-	insertIntoNPPStats( "autoreviewedArticles", date( 'Y-m-d 23:59:59 T', time() - 86400 ), $row['Articles'] );
-	insertIntoNPPStats( "autoreviewedRedirects", date( 'Y-m-d 23:59:59 T', time() - 86400 ), $row['Redirects'] );
+	insertIntoNPPStats( "autoreviewedArticles", date( 'Y-m-d 23:59:59', time() - 86400 ), $row['Articles'] );
+	insertIntoNPPStats( "autoreviewedRedirects", date( 'Y-m-d 23:59:59', time() - 86400 ), $row['Redirects'] );
 }
 
 
@@ -136,12 +135,6 @@ function getPseudoAutoreviewedStats() {
 	$result = $mysqlReplica->query( $query );
 	$row = $result->fetch_assoc();
 
-	insertIntoNPPStats( "pseudoAutoreviewedRedirects", date( 'Y-m-d 23:59:59 T', time() - 86400 ), $row['Redirects'] );
-}
-
-function cleanupOldStats() {
-//	global $mysqli;
-//	$mysqli->query( 'select * from npp_stats where freq="daily" and name in( "unreviewedArticles", "unreviewedRedirects" ) and moment < DATE_SUB( CURRENT_DATE(), INTERVAL 185 day )' );
-//	$mysqli->query( 'select * from npp_stats where freq="hourly" and name in( "unreviewedArticles", "unreviewedRedirects" ) and moment < DATE_SUB( CURRENT_DATE(), INTERVAL 7 day )' );
+	insertIntoNPPStats( "pseudoAutoreviewedRedirects", date( 'Y-m-d 23:59:59', time() - 86400 ), $row['Redirects'] );
 }
 
