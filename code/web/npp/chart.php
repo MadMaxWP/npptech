@@ -1,3 +1,17 @@
+<?php
+$type = isset($_GET['type']) ? $_GET['type'] : 'redirect';
+$name;
+switch ($type) {
+	case "article":
+	case "articles":
+		$name = "unreviewedArticles";
+		break;
+	case "redirect":
+	case "redirects":
+	default:
+		$name = "unreviewedRedirects";
+}
+?>
 <head>
 <style>
 body {
@@ -35,11 +49,11 @@ var options = {
 var chart = new ApexCharts(document.querySelector("#chart"), options);
 chart.render();
 
-var url = 'data.php';
+var url = 'data.php?type=<?=$name?>';
 
 $.getJSON(url, function(response) {
   chart.updateSeries([{
-    name: 'unreviewedRedirects',
+    name: '<?=$name?>',
     data: response
   }])
 });
