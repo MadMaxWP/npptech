@@ -1,6 +1,6 @@
 <?php
 $type = isset($_GET['type']) ? $_GET['type'] : 'redirect';
-$allCharts = array( "reviewers", "activeReviewers", "unreviewedArticles", "unreviewedRedirects");
+$allCharts = array( "reviewers", "activeReviewers", "unreviewedArticles", "unreviewedRedirects", "reviewedArticles", "reviewedRedirects", "autoreviewedRedirects");
 $name;
 switch ($type) {
 	case "reviewedArticle":
@@ -18,6 +18,9 @@ switch ($type) {
 	case "article":
 	case "articles":
 		$name = "unreviewedArticles";
+		break;
+	case "autoreviewedRedirects":
+		$name = "autoreviewedRedirects";
 		break;
 	case "redirect":
 	case "redirects":
