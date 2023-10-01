@@ -1,7 +1,20 @@
 <?php
 $type = isset($_GET['type']) ? $_GET['type'] : 'redirect';
+$allCharts = array( "reviewers", "activeReviewers", "unreviewedArticles", "unreviewedRedirects");
 $name;
 switch ($type) {
+	case "reviewedArticle":
+	case "reviewedArticles":
+		$name = "reviewedArticles";
+		break;
+	case "reviewedRedirect":
+	case "reviewedRedirects":
+		$name = "reviewedRedirects";
+    	break;
+	case "activeReviewer":
+	case "activeReviewers":
+		$name = "activeReviewers";
+		break;
 	case "article":
 	case "articles":
 		$name = "unreviewedArticles";
@@ -22,6 +35,9 @@ body {
   max-width: 650px;
   margin: 35px auto;
 }
+#links {
+  font-size: small;
+}
 </style>
 
 <script src="https://tools-static.wmflabs.org/cdnjs/ajax/libs/apexcharts/3.37.0/apexcharts.js"></script>
@@ -30,6 +46,18 @@ body {
 </head>
 
 <body>
+<div id="links">
+<b>Reports:</b>
+<?php
+	foreach ($allCharts as $chart) {
+		if ( $type === $chart) {
+			echo " " . $chart;
+		} else {
+			echo " <a href='chart.php?type=$chart'>$chart</a>";
+		}
+	}
+?>
+</div>
 <div id="chart">
 </div>
 <script>
