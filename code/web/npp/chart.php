@@ -90,4 +90,5 @@ $.getJSON(url, function(response) {
 });
 
 </script>
+<div style="float:right;"><img src="images/CC-0.png"/></div>
 <body>
