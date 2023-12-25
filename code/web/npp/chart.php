@@ -90,5 +90,10 @@ $.getJSON(url, function(response) {
 });
 
 </script>
+<?php
+        if ( in_array( $type, array( "reviewer", "reviewers")  ) ) {
+                echo '<a href="https://en.wikipedia.org/wiki/Special:Log?type=rights&user=&page=&wpdate=&tagfilter=&subtype=rights&wpFormIdentifier=logeventslist"><p style="text-align:center">Permission Log</p></a>';
+        }
+?>
 <div style="float:right;"><img src="images/CC-0.png"/></div>
 <body>
