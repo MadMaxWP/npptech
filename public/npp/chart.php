@@ -30,6 +30,16 @@ pageStart($chart['label']);
 ?>
 <main class="npp-page npp-page--wide">
 <p class="npp-back"><a href="/">← All charts</a></p>
+<form class="npp-jump" action="/npp/chart.php">
+<label for="type">Chart</label>
+<select class="cdx-select" name="type" id="type">
+<?php foreach (CHARTS as $type => $item) : ?>
+<option value="<?= $type ?>"<?= $type === $name ? ' selected' : '' ?>><?= h($item['label']) ?></option>
+<?php endforeach; ?>
+</select>
+<input type="hidden" name="period" value="<?= $period ?>">
+<noscript><button class="cdx-button">Show</button></noscript>
+</form>
 <div class="npp-layout">
 
 <nav class="cdx-menu npp-menu" aria-label="Charts">

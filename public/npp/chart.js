@@ -5,6 +5,9 @@
     var view = element.dataset.view;
     var series = JSON.parse(element.dataset.series);
     var charts = [];
+    // apexcharts hides these two on touch screens, but leaves a hole
+    var touch = 'ontouchstart' in window;
+    var phone = matchMedia('(max-width: 40rem)');
 
     function color(name) {
         return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -44,6 +47,47 @@
 
     function monthName(date) {
         return new Date(date).toLocaleString('en', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+    }
+
+    function shortMonth(date) {
+        return monthName(date).replace(/ 20/, " '");
+    }
+
+    function dayName(date, year) {
+        return new Date(date).toLocaleString('en-GB', {
+            day: 'numeric',
+            month: 'short',
+            year: year ? 'numeric' : undefined,
+            timeZone: 'UTC'
+        }).replace('Sept', 'Sep');
+    }
+
+    // apexcharts shows few dates for long periods, and too many on a phone for short ones.
+    // for these use dates with the same space between them
+    function dateAxis(range, small) {
+        var days = (range[1] - range[0]) / DAY;
+        if (days < 500 && !(small && days < 150)) {
+            return {
+                type: 'datetime',
+                min: range[0],
+                max: range[1],
+                // short names, so more of them fit
+                labels: { datetimeFormatter: small ? { year: 'yyyy', month: 'MMM', day: 'd MMM' } : {} }
+            };
+        }
+        var fit = Math.floor((element.clientWidth - 80) / (small ? 48 : 80));
+        return {
+            type: 'numeric',
+            min: range[0],
+            max: range[1],
+            tickAmount: Math.max(2, Math.min(fit, 12, Math.floor(days))),
+            labels: {
+                rotate: 0,
+                formatter: function (value) {
+                    return days < 500 ? dayName(Number(value)) : shortMonth(Number(value));
+                }
+            }
+        };
     }
 
     function monthNotes() {
@@ -101,7 +145,9 @@
         var month = view === 'month';
         // names of all months don't fit on a small screen
         var months = items[0].data.map(function (point) { return point.x; });
-        var step = Math.ceil(months.length * 65 / Math.max(200, element.clientWidth - 80));
+        var small = phone.matches;
+        var year = months.length > 13;
+        var step = Math.ceil(months.length * (small ? (year ? 44 : 26) : 65) / Math.max(200, element.clientWidth - 80));
         return {
             chart: {
                 id: id,
@@ -111,31 +157,45 @@
                 background: 'transparent',
                 foreColor: color('--color-subtle'),
                 fontFamily: 'inherit',
-                animations: { enabled: false }
+                animations: { enabled: false },
+                // on a phone they take too much space, and zooming gets in the way of scrolling
+                toolbar: { show: !small, tools: { zoom: !touch, pan: !touch } },
+                zoom: { enabled: !small }
             },
             theme: { mode: document.documentElement.dataset.theme },
             colors: drawn.map(function (line) { return line.color; }),
             stroke: { width: month ? 0 : drawn.map(function (line) { return line.width; }) },
             dataLabels: { enabled: false },
-            grid: { borderColor: color('--border-color-subtle') },
-            legend: { show: drawn.length > 1, position: 'top', horizontalAlign: 'left' },
-            series: drawn.map(function (line) { return { name: line.name, data: line.data }; }),
+            grid: {
+                borderColor: color('--border-color-subtle'),
+                padding: small ? { left: 12, right: 14 } : {},
+                xaxis: { lines: { show: !month } }
+            },
+            legend: { show: false },
+            series: drawn.map(function (line) {
+                return {
+                    name: line.name,
+                    data: month ? line.data : line.data.map(function (point) {
+                        return { x: Date.parse(point.x), y: point.y };
+                    })
+                };
+            }),
             xaxis: month
                 ? {
                     type: 'category',
                     labels: {
                         rotate: 0,
                         formatter: function (value) {
-                            return months.indexOf(value) % step ? '' : monthName(value);
+                            return months.indexOf(value) % step ? '' : (small ? shortMonth(value).slice(0, year ? undefined : 3) : monthName(value));
                         }
                     }
                 }
-                : { type: 'datetime', min: range[0], max: range[1] },
+                : dateAxis(range, small),
             yaxis: {
                 min: month ? 0 : undefined,
                 forceNiceScale: month,
                 labels: {
-                    minWidth: 50,
+                    minWidth: small ? 36 : 50,
                     formatter: function (value) {
                         return value === null || value === undefined ? '' : Math.round(value).toLocaleString('en');
                     }
@@ -149,8 +209,29 @@
                         return monthName(months[info.dataPointIndex]);
                     }
                 }
-            } : { shared: true, x: { format: 'd MMM yyyy' } }
+            } : {
+                shared: true,
+                x: {
+                    formatter: function (value) {
+                        return dayName(value, true);
+                    }
+                }
+            }
         };
+    }
+
+    // the one of apexcharts goes under the zoom buttons if the names are long
+    function legend(drawn) {
+        var list = document.createElement('ul');
+        list.className = 'npp-legend';
+        drawn.forEach(function (line) {
+            var item = document.createElement('li');
+            var mark = document.createElement('span');
+            mark.style.background = line.color;
+            item.append(mark, line.name);
+            list.appendChild(item);
+        });
+        return list;
     }
 
     function draw() {
@@ -174,16 +255,20 @@
                 title.className = 'npp-panel-title';
                 title.textContent = items[0].label;
                 element.appendChild(title);
+            } else if (lines(items).length > 1) {
+                element.appendChild(legend(lines(items)));
             }
             element.appendChild(box);
-            var chart = new ApexCharts(box, options(items, 'npp' + i, parts.length > 1 ? 260 : 420, range));
+            var chart = new ApexCharts(box, options(items, 'npp' + i, phone.matches ? (parts.length > 1 ? 220 : 300) : (parts.length > 1 ? 260 : 420), range));
             chart.render();
             return chart;
         });
     }
 
-    document.getElementById('with').addEventListener('change', function () {
-        document.getElementById('compare').submit();
+    ['with', 'type'].forEach(function (id) {
+        document.getElementById(id).addEventListener('change', function () {
+            this.form.submit();
+        });
     });
 
     Promise.all(series.map(function (item) {
@@ -220,6 +305,7 @@
         note.hidden = !text.length;
         draw();
         document.addEventListener('themechange', draw);
+        phone.addEventListener('change', draw);
     }).catch(function () {
         element.textContent = 'Could not load the data. Please try again in a few minutes.';
     });
