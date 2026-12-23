@@ -58,6 +58,11 @@ function changeText(?int $change): string
     return $change === null ? '' : ($change === 0 ? 'Same as a week ago' : changeNumber($change) . ' in a week');
 }
 
+function changeClass(?int $change): string
+{
+    return ['npp-down', '', 'npp-up'][($change <=> 0) + 1];
+}
+
 function staleText(array $latest): string
 {
     return $latest['stale'] ? 'Not updated since ' . date('j F Y', strtotime($latest['moment'])) : '';

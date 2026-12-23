@@ -70,7 +70,7 @@ const App = {
                             <span v-if="chart.value" class="npp-value">
                                 <strong>{{ chart.value }}</strong>
                                 <span v-if="chart.stale" class="npp-old">{{ chart.stale }}</span>
-                                <span v-else>{{ chart.change }}</span>
+                                <span v-else :class="chart.changeClass">{{ chart.change }}</span>
                             </span>
                             <span class="npp-type">{{ chart.type }}</span>
                             <span class="npp-card-links">
