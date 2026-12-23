@@ -1,0 +1,6 @@
+# old links
+RedirectMatch 302 ^/npp/?$ /
+RedirectMatch 302 ^/npp/test\.php$ /npp/latest.php
+RedirectMatch 302 ^/npp/chart1\.php$ /npp/chart.php
+RedirectMatch 302 ^/npp/articleChart\.php$ /npp/chart.php?type=unreviewedArticles
+RedirectMatch 302 ^/(nppb|nppbrowser(/.*)?)$ https://nppbrowser.toolforge.org/

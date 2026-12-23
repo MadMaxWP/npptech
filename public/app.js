@@ -1,7 +1,7 @@
 import { createApp, ref, computed } from 'vue';
 import { CdxCard, CdxSearchInput, CdxField } from '@wikimedia/codex';
 
-const config = window.__NPP_CONFIG__;
+const charts = JSON.parse(document.getElementById('charts').textContent);
 
 const App = {
     components: {
@@ -10,9 +10,6 @@ const App = {
         CdxField
     },
     setup() {
-        const charts = config.charts;
-        const baseUrl = config.baseUrl;
-        const iconBase = config.iconBase;
         const query = ref('');
 
         const filteredCharts = computed(() => {
@@ -27,15 +24,11 @@ const App = {
         });
 
         function chartUrl(chart) {
-            return `${baseUrl}/chart.php?type=${encodeURIComponent(chart.type)}`;
+            return `/npp/chart.php?type=${encodeURIComponent(chart.type)}`;
         }
 
         function dataUrl(chart) {
-            return `${baseUrl}/data.php?type=${encodeURIComponent(chart.type)}`;
-        }
-
-        function iconUrl(chart) {
-            return `${iconBase}/${chart.icon}.svg`;
+            return `/npp/data.php?type=${encodeURIComponent(chart.type)}`;
         }
 
         return {
@@ -43,8 +36,7 @@ const App = {
             query,
             filteredCharts,
             chartUrl,
-            dataUrl,
-            iconUrl
+            dataUrl
         };
     },
     template: `
@@ -62,14 +54,14 @@ const App = {
                 ></cdx-search-input>
             </cdx-field>
 
-            <p class="npp-count">{{ filteredCharts.length }} of {{ charts.length }} charts</p>
+            <p class="npp-count">{{ filteredCharts.length }} of {{ charts.length }} charts · <a href="/npp/latest.php">Latest values</a></p>
 
             <ul class="npp-grid">
                 <li v-for="chart in filteredCharts" :key="chart.type" class="npp-grid-item">
                     <cdx-card class="npp-card">
                         <template #title>
                             <span class="npp-badge">
-                                <img :src="iconUrl(chart)" alt="" width="20" height="20">
+                                <img :src="chart.icon" alt="" width="20" height="20">
                             </span>
                             {{ chart.label }}
                         </template>
@@ -86,15 +78,6 @@ const App = {
             </ul>
 
             <p v-if="filteredCharts.length === 0" class="npp-empty">No charts match "{{ query }}".</p>
-
-            <footer class="npp-footer">
-                <span>CC0</span>
-                <span>·</span>
-                <span>
-                    Powered by
-                    <a href="https://wikitech.wikimedia.org/wiki/Portal:Toolforge" target="_blank" rel="noopener noreferrer">Toolforge</a>
-                </span>
-            </footer>
         </main>
     `
 };

@@ -1,0 +1,44 @@
+# https://wikitech.wikimedia.org/wiki/Help:Toolforge/Deploy_your_tool
+config_version: v1
+source_url: https://gitlab.wikimedia.org/toolforge-repos/npptech/-/raw/main/toolforge.yaml
+components:
+  web:
+    component_type: webservice
+    build:
+      repository: https://gitlab.wikimedia.org/toolforge-repos/npptech
+      ref: main
+    run:
+      mount: none
+      port: 8000
+      health_check_http: /healthz.php
+
+  hourly:
+    component_type: scheduled
+    build:
+      reuse_from: web
+    run:
+      command: hourly
+      schedule: "3 * * * *"
+      timeout: 1800
+      emails: onfailure
+
+  daily:
+    component_type: scheduled
+    build:
+      reuse_from: web
+    run:
+      command: daily
+      schedule: "10 0 * * *"
+      timeout: 7200
+      emails: onfailure
+
+  backup:
+    component_type: scheduled
+    build:
+      reuse_from: web
+    run:
+      command: backup
+      schedule: "40 0 1 * *"
+      mount: all
+      timeout: 1800
+      emails: onfailure
