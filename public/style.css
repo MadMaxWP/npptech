@@ -132,6 +132,11 @@ body {
     color-scheme: dark;
 }
 
+/* the arrow of codex is always black */
+[data-theme=dark] .cdx-select:enabled {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23eaecf0'%3E%3Cpath d='m17.5 4.75-7.5 7.5-7.5-7.5L1 6.25l9 9 9-9z'/%3E%3C/svg%3E");
+}
+
 [data-theme=dark] .npp-badge img,
 [data-theme=dark] .npp-theme img {
     filter: invert(1);
@@ -209,6 +214,61 @@ body {
 
 #chart {
     min-height: 435px;
+}
+
+.npp-options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    margin: 0 0 1rem;
+}
+
+.npp-options .npp-current {
+    color: var(--color-progressive, #36c);
+    background-color: var(--background-color-progressive-subtle, #f1f4fd);
+}
+
+.npp-options form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+}
+
+.npp-stale {
+    margin-top: 1rem;
+}
+
+.npp-panel-title {
+    margin: 0.5rem 0 0;
+    font-size: var(--font-size-small, 0.875rem);
+    font-weight: bold;
+}
+
+.npp-note {
+    margin: 0 0 1rem;
+    color: var(--color-subtle, #54595d);
+    font-size: var(--font-size-small, 0.875rem);
+}
+
+.npp-value {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.5rem;
+    margin-bottom: 0.25rem;
+    font-size: var(--font-size-small, 0.875rem);
+}
+
+.npp-value strong {
+    color: var(--color-base, #202122);
+    font-size: 1.25rem;
+}
+
+.npp-old {
+    color: var(--color-warning, #886425);
 }
 
 .npp-links {
