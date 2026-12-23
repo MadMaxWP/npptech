@@ -6,7 +6,7 @@ ini_set('html_errors', '0');
 error_reporting(E_ALL);
 date_default_timezone_set('UTC');
 
-const VERSION = '2.0.0';
+const VERSION = '2.1.0';
 const USER_AGENT = 'NPP-Tech/' . VERSION . ' (https://npptech.toolforge.org/)';
 const SOURCE_URL = 'https://gitlab.wikimedia.org/toolforge-repos/npptech';
 const ISSUES_URL = 'https://phabricator.wikimedia.org/tag/tool-npptech/';
