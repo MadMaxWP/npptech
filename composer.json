@@ -1,0 +1,12 @@
+{
+    "name": "toolforge-repos/npptech",
+    "description": "Charts about new page patrol on the English Wikipedia",
+    "type": "project",
+    "homepage": "https://npptech.toolforge.org/",
+    "require": {
+        "php": "~8.4.0",
+        "ext-curl": "*",
+        "ext-pdo": "*",
+        "ext-zlib": "*"
+    }
+}
