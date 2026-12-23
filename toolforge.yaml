@@ -28,7 +28,8 @@ components:
       reuse_from: web
     run:
       command: daily
-      schedule: "10 0 * * *"
+      # the later runs only add what is missing
+      schedule: "10 0,6,12 * * *"
       timeout: 7200
       emails: onfailure
 
