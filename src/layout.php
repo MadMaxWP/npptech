@@ -44,7 +44,7 @@ function pageEnd(): void
  (<a href="<?= SOURCE_URL ?>/-/commit/<?= h($commit) ?>"><?= h(substr($commit, 0, 8)) ?></a>)<?php endif; ?>
 
 · <a href="<?= ISSUES_URL ?>">Report an issue</a>
-· Data: CC0
+· <span>Data: CC0</span>
 </p>
 </footer>
 </body>

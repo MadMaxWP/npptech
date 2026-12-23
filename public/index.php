@@ -17,6 +17,7 @@ foreach (CHARTS as $type => $chart) {
         'icon' => ICONS . $chart['icon'] . '.svg',
         'value' => isset($latest[$type]) ? number_format($latest[$type]['value']) : '',
         'change' => isset($latest[$type]) ? changeText($latest[$type]['change']) : '',
+        'changeClass' => changeClass($latest[$type]['change'] ?? 0),
         'stale' => isset($latest[$type]) ? staleText($latest[$type]) : '',
     ];
 }

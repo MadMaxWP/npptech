@@ -27,6 +27,7 @@ body {
     color: var(--color-subtle, #54595d);
     max-width: 42rem;
     margin: 0;
+    line-height: 1.5;
 }
 
 .npp-search-field {
@@ -271,6 +272,14 @@ body {
     color: var(--color-warning, #886425);
 }
 
+.npp-up {
+    color: var(--color-success, #177860) !important;
+}
+
+.npp-down {
+    color: var(--color-destructive, #bf3c2c) !important;
+}
+
 .npp-links {
     display: flex;
     gap: 1rem;
@@ -281,28 +290,165 @@ body {
     text-align: right !important;
 }
 
-@media (max-width: 48rem) {
+.npp-number,
+.npp-date,
+.npp-footer span {
+    white-space: nowrap;
+}
+
+.npp-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin: 0 0 0.25rem;
+    padding: 0;
+    font-size: var(--font-size-small, 0.875rem);
+    list-style: none;
+}
+
+.npp-legend span {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-right: 0.375rem;
+    border-radius: 2px;
+    vertical-align: -1px;
+}
+
+.npp-jump {
+    display: none;
+}
+
+/* a dropdown above the chart instead of the menu */
+@media (max-width: 60rem) {
     .npp-layout {
-        flex-direction: column-reverse;
+        display: block;
     }
 
-    .npp-chart,
     .npp-menu.cdx-menu {
-        flex: none;
-        width: 100%;
+        display: none;
+    }
+
+    .npp-jump {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0 0 1.25rem;
+    }
+
+    .npp-jump .cdx-select {
+        flex: 1;
+        min-width: 0;
+        max-width: 24rem;
     }
 }
 
+/* phones, same width as in chart.js */
 @media (max-width: 40rem) {
     .npp-page {
-        padding: 1.25rem 0.85rem 2rem;
+        padding: 1rem 1rem 1.5rem;
+    }
+
+    .npp-page h1 {
+        font-size: 1.5rem;
+        line-height: 1.25;
+    }
+
+    .npp-hero {
+        margin-bottom: 1rem;
+        padding-bottom: 0.75rem;
     }
 
     .npp-hero h1 {
-        font-size: 1.6rem;
+        margin: 0;
+        padding-right: 2.5rem;
     }
 
     .npp-search-field {
         max-width: none;
+    }
+
+    .npp-type {
+        display: none;
+    }
+
+    .npp-periods,
+    .npp-options .cdx-button-group {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.375rem;
+        box-sizing: border-box;
+        width: 100%;
+        padding: 0;
+    }
+
+    /* "Daily" is the short one */
+    .npp-options .cdx-button-group {
+        grid-template-columns: 2fr 3fr 3fr;
+    }
+
+    .npp-periods {
+        margin: 1rem 0 0.75rem;
+    }
+
+    .npp-periods .cdx-button,
+    .npp-options .cdx-button-group .cdx-button {
+        max-width: none;
+        margin: 0;
+        padding: 0 0.25rem;
+        border-radius: 2px;
+        font-size: 0.875rem;
+        text-align: center;
+    }
+
+    .npp-options,
+    .npp-options form {
+        width: 100%;
+    }
+
+    .npp-options form {
+        flex-wrap: nowrap;
+        font-size: 0.875rem;
+        white-space: nowrap;
+    }
+
+    .npp-jump {
+        margin-bottom: 1rem;
+        font-size: 0.875rem;
+    }
+
+    .npp-jump .cdx-select {
+        max-width: none;
+    }
+
+    .npp-options .cdx-select {
+        flex: 1;
+        min-width: 0;
+    }
+
+    #chart {
+        min-height: 300px;
+    }
+
+    .npp-table th,
+    .npp-table td {
+        padding: 0.625rem 0.375rem !important;
+        font-size: 0.875rem;
+    }
+
+    .npp-table th {
+        white-space: normal;
+    }
+
+    .npp-time {
+        display: none;
+    }
+
+    .npp-table .npp-old {
+        display: block;
+    }
+
+    .npp-footer {
+        margin-top: 1rem;
     }
 }
