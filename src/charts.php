@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-const ACTIVE_DAYS = 90;
+const ACTIVE_DAYS = 30;
 
 const CHARTS = [
     'reviewers' => [
@@ -13,7 +13,7 @@ const CHARTS = [
     ],
     'activeReviewers' => [
         'label' => 'Active Reviewers',
-        'description' => 'Reviewers who did at least one review in the last ' . ACTIVE_DAYS . ' days, without admins.',
+        'description' => 'Reviewers who did at least one review in the last ' . ACTIVE_DAYS . ' days, without admins. Counted in another way until August 2024.',
         'icon' => 'userActive',
     ],
     'activeAdminReviewers' => [
