@@ -1,6 +1,6 @@
 <?php
 
-// saves the stats: php bin/update.php hourly|daily|fill
+// saves the stats: php bin/update.php hourly|daily|fill|recount
 
 declare(strict_types=1);
 
@@ -11,6 +11,9 @@ require __DIR__ . '/../src/stats.php';
 // after an outage the daily run also gets the days before. older pages are gone from the pagetriage tables
 const DAYS_BACK = 7;
 const FIRST_REVIEW_DAY = '2021-01-01';
+// from here until december 2026 most reviews were not counted, see REVIEW_LOG
+const FIRST_WRONG_DAY = '2023-11-02';
+const FIRST_WRONG_ACTIVE_DAY = '2026-12-16';
 
 /** toolsdb is read-only sometimes, wait and try again */
 function connectForWriting(): void
@@ -77,6 +80,13 @@ function saveMissingDays(string $name, callable $stats, string $firstDay): void
     }
 }
 
+function saveAllDays(callable $stats, string $firstDay): void
+{
+    for ($day = $firstDay; $day < date('Y-m-d'); $day = date('Y-m-d', strtotime("$day +1 day"))) {
+        save("$day 23:59:59", $stats($day));
+    }
+}
+
 $failed = false;
 $mode = $argv[1] ?? '';
 $now = date('Y-m-d H:i:s');
@@ -110,8 +120,11 @@ if ($mode === 'hourly') {
 } elseif ($mode === 'fill') {
     // the log is kept forever, so missing days can be added later
     run('reviewed', fn() => saveMissingDays('reviewedArticles', reviewedStats(...), FIRST_REVIEW_DAY));
+} elseif ($mode === 'recount') {
+    run('reviewed', fn() => saveAllDays(reviewedStats(...), FIRST_WRONG_DAY));
+    run('active', fn() => saveAllDays(activeStats(...), FIRST_WRONG_ACTIVE_DAY));
 } else {
-    fwrite(STDERR, "Usage: php bin/update.php hourly|daily|fill\n");
+    fwrite(STDERR, "Usage: php bin/update.php hourly|daily|fill|recount\n");
     $failed = true;
 }
 

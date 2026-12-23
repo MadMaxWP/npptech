@@ -9,7 +9,9 @@ const API = 'https://en.wikipedia.org/w/api.php?format=json&action=';
 const REDIRECT_BOT_ID = 48535054;
 // project pages that are always in the pending drafts category
 const PENDING_PROJECT_PAGES = 4;
-const REVIEW_LOG = "((log_type = 'patrol' AND log_action = 'patrol') OR (log_type = 'pagetriage-curation' AND log_action = 'reviewed'))";
+// 'reviewed' was split in two on 2 november 2023
+const REVIEW_LOG = "((log_type = 'patrol' AND log_action = 'patrol')
+    OR (log_type = 'pagetriage-curation' AND log_action IN ('reviewed', 'reviewed-article', 'reviewed-redirect')))";
 
 /** a missing number means the api changed or broke, don't save it as 0 */
 function number(mixed $value): int
@@ -63,11 +65,15 @@ function reviewedStats(string $day): array
 {
     $row = query(
         replica(),
-        'SELECT COALESCE(SUM(page_is_redirect = 0), 0) AS articles, COALESCE(SUM(page_is_redirect = 1), 0) AS redirects
+        // the log says if it was a redirect, except for the patrol log. then use what the page is now
+        "SELECT COALESCE(SUM(article OR (NOT redirect AND page_is_redirect = 0)), 0) AS articles,
+            COALESCE(SUM(NOT article AND (redirect OR page_is_redirect = 1)), 0) AS redirects
         FROM (
-            SELECT DISTINCT page_id, page_is_redirect
-            FROM logging_userindex JOIN page ON page_title = log_title AND page_namespace = log_namespace
-            WHERE log_timestamp >= ? AND log_timestamp < ? AND log_namespace = 0 AND ' . REVIEW_LOG . '
+            SELECT log_title, MAX(page_is_redirect) AS page_is_redirect,
+                MAX(log_action = 'reviewed-article') AS article, MAX(log_action = 'reviewed-redirect') AS redirect
+            FROM logging_userindex LEFT JOIN page ON page_title = log_title AND page_namespace = log_namespace
+            WHERE log_timestamp >= ? AND log_timestamp < ? AND log_namespace = 0 AND " . REVIEW_LOG . '
+            GROUP BY log_title
         ) AS reviewed',
         dayRange($day)
     )->fetch();
