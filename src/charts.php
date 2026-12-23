@@ -8,13 +8,13 @@ const ACTIVE_DAYS = 30;
 const CHARTS = [
     'reviewers' => [
         'label' => 'Reviewers',
-        'description' => 'Total number of registered New Page Reviewers over time.',
+        'description' => 'Users with the New Page Reviewer right.',
         'icon' => 'userGroup',
         'link' => ['Permission log', 'https://en.wikipedia.org/wiki/Special:Log?type=rights&subtype=rights'],
     ],
     'activeReviewers' => [
         'label' => 'Active Reviewers',
-        'description' => 'Reviewers who did at least one review in the last ' . ACTIVE_DAYS . ' days, without admins. Counted in another way until August 2024.',
+        'description' => 'Reviewers who did at least one review in the last ' . ACTIVE_DAYS . ' days, without admins.',
         'icon' => 'userActive',
     ],
     'activeAdminReviewers' => [
