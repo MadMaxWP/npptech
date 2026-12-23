@@ -67,6 +67,11 @@ const App = {
                         </template>
                         <template #description>{{ chart.description }}</template>
                         <template #supporting-text>
+                            <span v-if="chart.value" class="npp-value">
+                                <strong>{{ chart.value }}</strong>
+                                <span v-if="chart.stale" class="npp-old">{{ chart.stale }}</span>
+                                <span v-else>{{ chart.change }}</span>
+                            </span>
                             <span class="npp-type">{{ chart.type }}</span>
                             <span class="npp-card-links">
                                 <a class="npp-data-link" :href="dataUrl(chart)">View data</a>
