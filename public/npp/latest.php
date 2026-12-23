@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 require __DIR__ . '/../../src/common.php';
 require __DIR__ . '/../../src/charts.php';
+require __DIR__ . '/../../src/latest.php';
 require __DIR__ . '/../../src/layout.php';
 
-$latest = query(
-    db(true),
-    'SELECT name, moment, value FROM npp_stats JOIN (SELECT name, MAX(moment) AS moment FROM npp_stats GROUP BY name) AS last
-    USING (name, moment)'
-)->fetchAll(PDO::FETCH_UNIQUE);
+$latest = latestValues();
 
 pageStart('Latest values');
 ?>
@@ -20,14 +17,15 @@ pageStart('Latest values');
 <div class="cdx-table">
 <div class="cdx-table__table-wrapper">
 <table class="cdx-table__table">
-<thead><tr><th>Name</th><th>Date (UTC)</th><th class="npp-number">Value</th></tr></thead>
+<thead><tr><th>Name</th><th>Date (UTC)</th><th class="npp-number">Value</th><th class="npp-number">In a week</th></tr></thead>
 <tbody>
 <?php foreach (CHARTS as $name => $chart) : ?>
 <?php if (isset($latest[$name])) : ?>
 <tr>
 <td><a href="chart.php?type=<?= $name ?>"><?= h($chart['label']) ?></a></td>
-<td><?= h($latest[$name]['moment']) ?></td>
-<td class="npp-number"><?= number_format((float)$latest[$name]['value']) ?></td>
+<td><?= h($latest[$name]['moment']) ?><?php if ($latest[$name]['stale']) : ?> <strong class="npp-old">Not updated</strong><?php endif; ?></td>
+<td class="npp-number"><?= number_format($latest[$name]['value']) ?></td>
+<td class="npp-number"><?= h(changeNumber($latest[$name]['change'])) ?></td>
 </tr>
 <?php endif; ?>
 <?php endforeach; ?>

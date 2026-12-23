@@ -9,6 +9,7 @@ https://npptech.toolforge.org/
 * `public/` - pages, css and js
 * `src/charts.php` - list of charts
 * `src/stats.php` - where each number comes from
+* `src/latest.php` - last value of each chart and how much it changed in a week
 * `bin/update.php` - hourly and daily jobs that save the numbers to ToolsDB
 * `bin/backup.php` - monthly backup to `~/backups`
 
@@ -16,7 +17,7 @@ https://npptech.toolforge.org/
 
     /npp/data.php?type=unreviewedArticles&period=30
 
-`type` is a name from `src/charts.php`, `period` is in days. Add `&format=csv` for CSV.
+`type` is a name from `src/charts.php`, `period` is in days. Add `&format=csv` for CSV, and `&by=month` for monthly totals of the daily charts.
 
 ## Deploy
 

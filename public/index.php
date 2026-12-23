@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 require __DIR__ . '/../src/common.php';
 require __DIR__ . '/../src/charts.php';
+require __DIR__ . '/../src/latest.php';
 require __DIR__ . '/../src/layout.php';
 
+$latest = latestValuesOrNone();
 $charts = [];
 foreach (CHARTS as $type => $chart) {
     $charts[] = [
@@ -13,6 +15,9 @@ foreach (CHARTS as $type => $chart) {
         'label' => $chart['label'],
         'description' => $chart['description'],
         'icon' => ICONS . $chart['icon'] . '.svg',
+        'value' => isset($latest[$type]) ? number_format($latest[$type]['value']) : '',
+        'change' => isset($latest[$type]) ? changeText($latest[$type]['change']) : '',
+        'stale' => isset($latest[$type]) ? staleText($latest[$type]) : '',
     ];
 }
 
