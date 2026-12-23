@@ -1,0 +1,118 @@
+<?php
+
+// saves the stats: php bin/update.php hourly|daily|fill
+
+declare(strict_types=1);
+
+require __DIR__ . '/../src/common.php';
+require __DIR__ . '/../src/charts.php';
+require __DIR__ . '/../src/stats.php';
+
+// after an outage the daily run also gets the days before. older pages are gone from the pagetriage tables
+const DAYS_BACK = 7;
+const FIRST_REVIEW_DAY = '2021-01-01';
+
+/** toolsdb is read-only sometimes, wait and try again */
+function connectForWriting(): void
+{
+    for ($attempt = 1; ; $attempt++) {
+        try {
+            if (!query(db(), 'SELECT @@read_only')->fetchColumn()) {
+                return;
+            }
+            $error = 'the database is read-only';
+        } catch (PDOException $e) {
+            $error = $e->getMessage();
+        }
+        if ($attempt === 10) {
+            throw new RuntimeException($error);
+        }
+        echo "$error, trying again in a minute\n";
+        sleep((int)(getenv('RETRY_SECONDS') ?: 60));
+    }
+}
+
+function save(string $moment, array $stats): void
+{
+    foreach ($stats as $name => $value) {
+        // moment changes on its own if it's not set here
+        query(
+            db(),
+            'INSERT INTO npp_stats (name, moment, value) VALUES (?, ?, ?)
+            ON DUPLICATE KEY UPDATE value = VALUES(value), moment = moment',
+            [$name, $moment, $value]
+        );
+        echo "$moment $name: $value\n";
+    }
+}
+
+function hasDay(string $name, string $day): bool
+{
+    return (bool)query(
+        db(),
+        'SELECT 1 FROM npp_stats WHERE name = ? AND moment >= ? AND moment < ? + INTERVAL 1 DAY LIMIT 1',
+        [$name, $day, $day]
+    )->fetchColumn();
+}
+
+/** one broken stat should not stop the others */
+function run(string $name, callable $task): void
+{
+    global $failed;
+
+    try {
+        $task();
+    } catch (Throwable $e) {
+        fwrite(STDERR, "$name: failed, " . $e->getMessage() . "\n");
+        $failed = true;
+    }
+}
+
+function saveMissingDays(string $name, callable $stats, string $firstDay): void
+{
+    for ($day = $firstDay; $day < date('Y-m-d'); $day = date('Y-m-d', strtotime("$day +1 day"))) {
+        if (!hasDay($name, $day)) {
+            save("$day 23:59:59", $stats($day));
+        }
+    }
+}
+
+$failed = false;
+$mode = $argv[1] ?? '';
+$now = date('Y-m-d H:i:s');
+$today = date('Y-m-d');
+$yesterday = date('Y-m-d', strtotime('yesterday'));
+
+connectForWriting();
+if (!query(db(), "SELECT GET_LOCK(CONCAT(DATABASE(), '.', ?), 0)", [$mode])->fetchColumn()) {
+    throw new RuntimeException("Another $mode update is running");
+}
+
+if ($mode === 'hourly') {
+    run('unreviewed', fn() => save($now, unreviewedStats()));
+} elseif ($mode === 'daily') {
+    $firstDay = date('Y-m-d', strtotime('-' . DAYS_BACK . ' days'));
+    run('reviewed', fn() => saveMissingDays('reviewedArticles', reviewedStats(...), $firstDay));
+    run('autoreviewed', fn() => saveMissingDays('autoreviewedArticles', autoreviewedStats(...), $firstDay));
+    run('bot', fn() => saveMissingDays('pseudoAutoreviewedRedirects', botStats(...), $firstDay));
+    run('active', fn() => saveMissingDays('activeReviewers', activeStats(...), $firstDay));
+
+    // these are only known for now
+    if (!hasDay('reviewers', $yesterday)) {
+        run('reviewers', fn() => save("$yesterday 23:59:59", reviewerStats()));
+    }
+    if (!hasDay('permBacklog', $yesterday)) {
+        run('permissions', fn() => save("$yesterday 23:59:59", permissionStats()));
+    }
+    if (!hasDay('unreviewedDrafts', $today)) {
+        run('drafts', fn() => save($now, draftStats()));
+    }
+} elseif ($mode === 'fill') {
+    // the log is kept forever, so missing days can be added later
+    run('reviewed', fn() => saveMissingDays('reviewedArticles', reviewedStats(...), FIRST_REVIEW_DAY));
+} else {
+    fwrite(STDERR, "Usage: php bin/update.php hourly|daily|fill\n");
+    $failed = true;
+}
+
+exit($failed ? 1 : 0);
